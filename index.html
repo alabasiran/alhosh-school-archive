@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قسم تربية قضاء الصادق - مدرسة الحوش الجنوبي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- شاشة القفل برمز الدخول -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">
+        🔒
+      </div>
+      <h1 class="text-xl font-extrabold text-slate-900">قسم تربية قضاء الصادق</h1>
+      <p class="text-sm font-semibold text-emerald-700 mt-1">مدرسة الحوش الجنوبي</p>
+      <p class="text-xs text-slate-500 mt-3 mb-4">أدخل رمز الدخول للوصول إلى أرشيف الصور</p>
+
+      <input
+        id="passcodeInput"
+        type="password"
+        inputmode="numeric"
+        placeholder="رمز الدخول"
+        class="w-full text-center tracking-widest text-lg font-bold border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+      />
+      <p id="passcodeError" class="text-red-600 text-xs mt-2 hidden">رمز الدخول غير صحيح</p>
+
+      <button
+        id="unlockBtn"
+        class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl transition"
+      >
+        دخول
+      </button>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <div id="mainApp" class="hidden flex-1 flex flex-col">
+    <!-- الهيدر -->
+    <header class="bg-slate-900 text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-emerald-600 flex items-center justify-center text-2xl shadow">
+            🎓
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold">قسم تربية قضاء الصادق</h1>
+            <p class="text-emerald-300 text-xs sm:text-sm font-semibold">مدرسة الحوش الجنوبي — أرشيف الصور</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="refreshBtn"
+            class="bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-slate-700 transition"
+          >
+            🔄 تحديث المجلدات
+          </button>
+          <button
+            id="lockBtn"
+            class="bg-red-600 hover:bg-red-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition"
+          >
+            🔒 قفل
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- شريط البحث والتصفية -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-6">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1 relative">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="ابحث عن اسم الشخص..."
+              class="w-full border border-slate-300 rounded-xl pr-4 pl-10 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          </div>
+          <select
+            id="folderFilter"
+            class="border border-slate-300 rounded-xl px-4 py-3 text-sm sm:text-base bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          >
+            <option value="all">جميع المجلدات</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between mt-3 text-xs text-slate-500">
+          <span id="statusText">جاهز...</span>
+          <span id="countText" class="font-bold text-emerald-700"></span>
+        </div>
+      </div>
+
+      <!-- شبكة الصور -->
+      <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+
+      <!-- رسالة عدم وجود نتائج -->
+      <div id="emptyState" class="hidden text-center py-16 text-slate-500">
+        <div class="text-5xl mb-3">📂</div>
+        <p class="font-bold text-base">لا توجد صور مطابقة</p>
+        <p class="text-xs mt-1">تأكد من الاسم أو اختر مجلداً آخر</p>
+      </div>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200 bg-white">
+      قسم تربية قضاء الصادق — مدرسة الحوش الجنوبي
+    </footer>
+  </div>
+
+  <!-- نافذة المعاينة المكبرة -->
+  <div id="lightbox" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900 text-white">
+        <div>
+          <h3 id="lightboxName" class="font-bold text-sm sm:text-base"></h3>
+          <p id="lightboxFolder" class="text-xs text-emerald-300"></p>
+        </div>
+        <button id="closeLightbox" class="text-2xl leading-none px-2 hover:text-red-400">&times;</button>
+      </div>
+      <div class="bg-slate-100 flex items-center justify-center max-h-[65vh] overflow-hidden p-2">
+        <img id="lightboxImg" src="" alt="" class="max-h-[60vh] w-auto object-contain rounded-lg" />
+      </div>
+      <div class="p-4 flex items-center justify-between gap-3 bg-white">
+        <button
+          id="lightboxDownload"
+          class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm transition"
+        >
+          ⬇️ تحميل الصورة بالدقة الأصلية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== الإعدادات ======
+    const ACCESS_CODE = "112233";
+    const GITHUB_USER = "alabasiran";
+    const GITHUB_REPO = "alhosh-school-archive";
+    const GITHUB_BRANCH = "main";
+    const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|webp|gif|bmp)$/i;
+
+    let allImages = [];
+    let currentLightboxItem = null;
+
+    // توحيد النص العربي للبحث الذكي
+    function normalizeArabic(text) {
+      return (text || "")
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[\u064B-\u0652]/g, "")
+        .trim();
+    }
+
+    // التحقق من رمز الدخول
+    function unlockApp() {
+      const val = document.getElementById("passcodeInput").value.trim();
+      const err = document.getElementById("passcodeError");
+      if (val === ACCESS_CODE) {
+        sessionStorage.setItem("alhosh_unlocked", "1");
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("mainApp").classList.remove("hidden");
+        err.classList.add("hidden");
+        loadFromGitHub();
+      } else {
+        err.classList.remove("hidden");
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem("alhosh_unlocked");
+      document.getElementById("passcodeInput").value = "";
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+    }
+
+    // جلب كل المجلدات والصور من GitHub تلقائياً
+    async function loadFromGitHub() {
+      const statusText = document.getElementById("statusText");
+      statusText.textContent = "جاري جلب المجلدات والصور...";
+      try {
+        const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/git/trees/${GITHUB_BRANCH}?recursive=1`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("تعذر الوصول إلى المستودع");
+        const data = await res.json();
+
+        const tree = data.tree || [];
+        allImages = tree
+          .filter(item => item.type === "blob" && IMAGE_EXTENSIONS.test(item.path))
+          .map(item => {
+            const parts = item.path.split("/");
+            const fileName = parts.pop();
+            const folder = parts.length ? parts.join(" / ") : "المجلد الرئيسي";
+            const name = fileName.replace(IMAGE_EXTENSIONS, "").replace(/[_-]+/g, " ").trim();
+            const encodedPath = item.path.split("/").map(encodeURIComponent).join("/");
+            const url = `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${encodedPath}`;
+            return { name, folder, fileName, url };
+          });
+
+        populateFolderFilter();
+        renderGallery();
+        statusText.textContent = `تم التحديث من المستودع (${allImages.length} صورة)`;
+      } catch (e) {
+        statusText.textContent = "حدث خطأ أثناء جلب الصور. تأكد من اتصال الإنترنت أو اسم المستودع.";
+      }
+    }
+
+    function populateFolderFilter() {
+      const select = document.getElementById("folderFilter");
+      const current = select.value;
+      const folders = [...new Set(allImages.map(i => i.folder))].sort();
+      select.innerHTML = `<option value="all">جميع المجلدات (${folders.length})</option>`;
+      folders.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f;
+        opt.textContent = f;
+        select.appendChild(opt);
+      });
+      if (folders.includes(current)) select.value = current;
+    }
+
+    function renderGallery() {
+      const query = normalizeArabic(document.getElementById("searchInput").value);
+      const selectedFolder = document.getElementById("folderFilter").value;
+      const gallery = document.getElementById("gallery");
+      const emptyState = document.getElementById("emptyState");
+      const countText = document.getElementById("countText");
+
+      const filtered = allImages.filter(item => {
+        const matchesFolder = selectedFolder === "all" || item.folder === selectedFolder;
+        const matchesQuery = !query || normalizeArabic(item.name).includes(query) || normalizeArabic(item.folder).includes(query);
+        return matchesFolder && matchesQuery;
+      });
+
+      countText.textContent = `النتائج: ${filtered.length}`;
+      gallery.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col";
+        card.innerHTML = `
+          <div class="aspect-square bg-slate-100 overflow-hidden cursor-pointer relative group">
+            <img src="${item.url}" alt="${item.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="p-3 flex flex-col flex-1 justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900 truncate" title="${item.name}">${item.name}</h3>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${item.folder}</p>
+            </div>
+            <button class="download-btn w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-lg transition">
+              ⬇️ تحميل
+            </button>
+          </div>
+        `;
+        card.querySelector("img").addEventListener("click", () => openLightbox(item));
+        card.querySelector(".download-btn").addEventListener("click", () => downloadImage(item));
+        gallery.appendChild(card);
+      });
+    }
+
+    function openLightbox(item) {
+      currentLightboxItem = item;
+      document.getElementById("lightboxName").textContent = item.name;
+      document.getElementById("lightboxFolder").textContent = item.folder;
+      document.getElementById("lightboxImg").src = item.url;
+      document.getElementById("lightbox").classList.remove("hidden");
+      document.getElementById("lightbox").classList.add("flex");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.add("hidden");
+      document.getElementById("lightbox").classList.remove("flex");
+    }
+
+    async function downloadImage(item) {
+      try {
+        const res = await fetch(item.url);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = item.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch {
+        window.open(item.url, "_blank");
+      }
+    }
+
+    // الأحداث
+    document.getElementById("unlockBtn").addEventListener("click", unlockApp);
+    document.getElementById("passcodeInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") unlockApp();
+    });
+    document.getElementById("lockBtn").addEventListener("click", lockApp);
+    document.getElementById("refreshBtn").addEventListener("click", loadFromGitHub);
+    document.getElementById("searchInput").addEventListener("input", renderGallery);
+    document.getElementById("folderFilter").addEventListener("change", renderGallery);
+    document.getElementById("closeLightbox").addEventListener("click", closeLightbox);
+    document.getElementById("lightbox").addEventListener("click", e => {
+      if (e.target.id === "lightbox") closeLightbox();
+    });
+    document.getElementById("lightboxDownload").addEventListener("click", () => {
+      if (currentLightboxItem) downloadImage(currentLightboxItem);
+    });
+
+    // إذا كان قد أدخل الرمز في نفس الجلسة
+    if (sessionStorage.getItem("alhosh_unlocked") === "1") {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      loadFromGitHub();
+    }
+  </script>
+</body>
+</html>
