@@ -127,12 +127,18 @@
       <div class="bg-slate-100 flex items-center justify-center max-h-[65vh] overflow-hidden p-2">
         <img id="lightboxImg" src="" alt="" class="max-h-[60vh] w-auto object-contain rounded-lg" />
       </div>
-      <div class="p-4 flex items-center justify-between gap-3 bg-white">
+      <div class="p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-white">
         <button
           id="lightboxDownload"
           class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm transition"
         >
           ⬇️ تحميل الصورة بالدقة الأصلية
+        </button>
+        <button
+          id="lightboxDelete"
+          class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition"
+        >
+          🗑️ حذف من GitHub
         </button>
       </div>
     </div>
@@ -202,7 +208,7 @@
             const name = fileName.replace(IMAGE_EXTENSIONS, "").replace(/[_-]+/g, " ").trim();
             const encodedPath = item.path.split("/").map(encodeURIComponent).join("/");
             const url = `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${encodedPath}`;
-            return { name, folder, fileName, url };
+            return { name, folder, fileName, url, path: item.path };
           });
 
         populateFolderFilter();
@@ -261,13 +267,19 @@
               <h3 class="font-bold text-sm text-slate-900 truncate" title="${item.name}">${item.name}</h3>
               <p class="text-[11px] text-slate-500 truncate mt-0.5">${item.folder}</p>
             </div>
-            <button class="download-btn w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-lg transition">
-              ⬇️ تحميل
-            </button>
+            <div class="flex gap-1.5">
+              <button class="download-btn flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-lg transition">
+                ⬇️ تحميل
+              </button>
+              <button class="delete-btn bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg transition" title="حذف من GitHub">
+                🗑️
+              </button>
+            </div>
           </div>
         `;
         card.querySelector("img").addEventListener("click", () => openLightbox(item));
         card.querySelector(".download-btn").addEventListener("click", () => downloadImage(item));
+        card.querySelector(".delete-btn").addEventListener("click", () => deleteImageFromGitHub(item));
         gallery.appendChild(card);
       });
     }
@@ -303,6 +315,56 @@
       }
     }
 
+    // يحذف الملف فعلياً من المستودع باستخدام Token يدخله المستخدم عند الحذف فقط
+    async function deleteImageFromGitHub(item) {
+      let token = sessionStorage.getItem("gh_delete_token") || "";
+      if (!token) {
+        token = prompt("أدخل GitHub Personal Access Token (بصلاحية Contents: Read and write) لحذف الصورة:");
+        if (!token) return;
+        sessionStorage.setItem("gh_delete_token", token.trim());
+      }
+
+      const encodedPath = item.path.split("/").map(encodeURIComponent).join("/");
+      const apiBase = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${encodedPath}`;
+      const headers = {
+        Authorization: `Bearer ${token.trim()}`,
+        Accept: "application/vnd.github+json"
+      };
+
+      try {
+        // 1. جلب sha الخاص بالملف (مطلوب من GitHub لحذفه)
+        const metaRes = await fetch(`${apiBase}?ref=${GITHUB_BRANCH}`, { headers });
+        if (metaRes.status === 401 || metaRes.status === 403) {
+          sessionStorage.removeItem("gh_delete_token");
+          alert("التوكن غير صالح أو يفتقر لصلاحية الكتابة على المستودع.");
+          return;
+        }
+        if (!metaRes.ok) throw new Error("تعذر قراءة بيانات الملف");
+        const meta = await metaRes.json();
+
+        if (!confirm(`هل أنت متأكد من حذف الصورة "${item.fileName}" نهائياً من GitHub؟`)) return;
+
+        // 2. تنفيذ الحذف
+        const delRes = await fetch(apiBase, {
+          method: "DELETE",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `Delete ${item.fileName} via archive UI`,
+            sha: meta.sha,
+            branch: GITHUB_BRANCH
+          })
+        });
+
+        if (!delRes.ok) throw new Error("فشل تنفيذ الحذف");
+
+        closeLightbox();
+        await loadFromGitHub();
+        alert("تم حذف الصورة من المستودع بنجاح.");
+      } catch (err) {
+        alert("حدث خطأ أثناء الحذف: " + err.message);
+      }
+    }
+
     // الأحداث
     document.getElementById("unlockBtn").addEventListener("click", unlockApp);
     document.getElementById("passcodeInput").addEventListener("keydown", e => {
@@ -318,6 +380,9 @@
     });
     document.getElementById("lightboxDownload").addEventListener("click", () => {
       if (currentLightboxItem) downloadImage(currentLightboxItem);
+    });
+    document.getElementById("lightboxDelete").addEventListener("click", () => {
+      if (currentLightboxItem) deleteImageFromGitHub(currentLightboxItem);
     });
 
     // إذا كان قد أدخل الرمز في نفس الجلسة
