@@ -3,60 +3,403 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قسم تربية قضاء الصادق — أرشيف الصور</title>
+  <title>قسم تربية قضاء الصادق — أرشيف مدرسة الحوش الجنوبي</title>
   <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-  <!-- شاشة الدخول -->
-  <div id="lockScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm space-y-4">
-      <h1 class="text-lg font-bold">أرشيف مدرسة الحوش الجنوبي</h1>
-      <p class="text-xs text-slate-400">أدخل رمز الدخول للوصول إلى الأرشيف</p>
-      <input id="passInput" type="password" placeholder="رمز الدخول"
-        class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm outline-none" />
-      <button id="unlockBtn" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 text-sm font-semibold">
-        دخول
-      </button>
-      <p id="lockError" class="text-xs text-rose-400 hidden">الرمز غير صحيح</p>
-    </div>
-  </div>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eff6ff;
+      --border-subtle: rgba(37, 99, 235, 0.22);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(29, 78, 216, 0.1);
+      --badge-border: rgba(29, 78, 216, 0.28);
+      --badge-text: #1d4ed8;
+      --hero-overlay: rgba(248, 250, 252, 0.92);
+      --glyph-color: rgba(29, 78, 216, 0.12);
+    }
 
-  <!-- التطبيق -->
-  <div id="appScreen" class="hidden max-w-6xl mx-auto p-4 space-y-4">
-    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="font-bold text-lg">قسم تربية قضاء الصادق</h1>
-        <p class="text-xs text-slate-400">مدرسة الحوش الجنوبي — أرشيف الصور</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="newFolderBtn" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold">
-          + مجلد جديد
-        </button>
-        <label class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold cursor-pointer">
-          رفع صورة للمجلد
-          <input id="uploadFileInput" type="file" accept="image/*" class="hidden" />
-        </label>
-        <button id="refreshBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs">
-          تحديث
-        </button>
-        <button id="clearTokenBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs">
-          مسح التوكن
-        </button>
+    html[data-theme="dark-gold"] {
+      --bg-base: #0b0e14;
+      --bg-surface: #121722;
+      --bg-elevated: #181f2e;
+      --border-subtle: rgba(245, 196, 66, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #eab308;
+      --accent-hover: #facc15;
+      --accent-text: #0f172a;
+      --badge-bg: rgba(234, 179, 8, 0.12);
+      --badge-border: rgba(234, 179, 8, 0.35);
+      --badge-text: #fde047;
+      --hero-overlay: rgba(8, 11, 18, 0.86);
+      --glyph-color: rgba(234, 179, 8, 0.13);
+    }
+
+    html[data-theme="official"] {
+      --bg-base: #f4f6f5;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef3f0;
+      --border-subtle: rgba(15, 118, 110, 0.24);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(15, 118, 110, 0.1);
+      --badge-border: rgba(15, 118, 110, 0.3);
+      --badge-text: #0f766e;
+      --hero-overlay: rgba(244, 246, 245, 0.92);
+      --glyph-color: rgba(15, 118, 110, 0.14);
+    }
+
+    html[data-theme="navy"] {
+      --bg-base: #09111e;
+      --bg-surface: #101d33;
+      --bg-elevated: #162744;
+      --border-subtle: rgba(125, 211, 252, 0.24);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-text: #09111e;
+      --badge-bg: rgba(56, 189, 248, 0.14);
+      --badge-border: rgba(56, 189, 248, 0.35);
+      --badge-text: #7dd3fc;
+      --hero-overlay: rgba(7, 14, 26, 0.86);
+      --glyph-color: rgba(56, 189, 248, 0.14);
+    }
+
+    body {
+      font-family: "Noto Naskh Arabic", system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+    }
+
+    .theme-surface { background-color: var(--bg-surface); border-color: var(--border-subtle); }
+    .theme-elevated { background-color: var(--bg-elevated); border-color: var(--border-subtle); }
+    .theme-muted { color: var(--text-muted); }
+    .theme-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .theme-accent-btn:hover { background-color: var(--accent-hover); }
+    .theme-badge {
+      background-color: var(--badge-bg);
+      border-color: var(--badge-border);
+      color: var(--badge-text);
+    }
+
+    .hero-pattern {
+      background-image:
+        radial-gradient(circle at 50% 25%, var(--glyph-color), transparent 58%),
+        repeating-linear-gradient(90deg, rgba(148,163,184,0.08) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(0deg, rgba(148,163,184,0.08) 0 1px, transparent 1px 44px);
+    }
+
+    .edu-focal-layer {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: var(--glyph-color);
+    }
+
+    .edu-focal-glow {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--glyph-color) 0%, transparent 70%);
+      filter: blur(8px);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(9px) rotate(-2deg); }
+    }
+    .edu-float-a { animation: floatSlow 8s ease-in-out infinite; }
+    .edu-float-b { animation: floatReverse 10s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- شاشة الدخول -->
+  <div id="lockScreen" class="relative min-h-screen flex flex-col hero-pattern overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none" style="background: var(--hero-overlay);"></div>
+
+    <!-- رمزيات تربوية بؤرية في واجهة الدخول -->
+    <div class="edu-focal-layer z-[1]" aria-hidden="true">
+      <div class="edu-focal-glow w-72 h-72 -top-16 right-8"></div>
+      <div class="edu-focal-glow w-80 h-80 bottom-4 left-6"></div>
+
+      <svg class="edu-float-a absolute top-24 right-10 w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+        <path d="M2 6s3-2 7-2 7 2 7 2v13s-3-2-7-2-7 2-7 2V6z"/>
+        <path d="M16 6s2-1.5 4.5-1.5S23 6 23 6v13s-1-1-2.5-1S16 19 16 19V6z"/>
+      </svg>
+
+      <svg class="edu-float-b absolute bottom-20 left-10 w-28 h-28 sm:w-36 sm:h-36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+        <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+        <path d="M6 12v5c3 2 9 2 12 0v-5"/>
+        <path d="M22 10v6"/>
+      </svg>
+
+      <svg class="edu-float-a absolute top-32 left-1/4 w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+      </svg>
+
+      <svg class="edu-float-b absolute bottom-24 right-1/4 w-20 h-20 sm:w-24 sm:h-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+      </svg>
+    </div>
+
+    <!-- شريط علوي مختصر -->
+    <header class="relative z-10 border-b theme-surface backdrop-blur">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full theme-accent-btn flex items-center justify-center font-bold text-sm">
+            HJ
+          </div>
+          <span class="font-bold text-sm sm:text-base">قسم تربية قضاء الصادق</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs theme-muted hidden sm:inline">الواجهة:</label>
+          <select id="lockThemeSelect" class="rounded-lg theme-elevated border px-2.5 py-1.5 text-xs outline-none">
+            <option value="white-blue">أبيض وأزرق</option>
+            <option value="official">رسمي فاتح</option>
+            <option value="dark-gold">داكن ذهبي</option>
+            <option value="navy">كحلي إداري</option>
+          </select>
+        </div>
       </div>
     </header>
 
-    <!-- فلاتر وبحث -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap gap-3 items-center">
-      <input id="searchInput" type="text" placeholder="ابحث عن اسم الملف أو الشخص..."
-        class="flex-1 min-w-[200px] rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm outline-none" />
-      <select id="folderSelect" class="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm outline-none">
-        <option value="">المجلد الرئيسي</option>
-      </select>
-      <span id="statusText" class="text-xs text-slate-400"></span>
-    </div>
+    <!-- محتوى الواجهة الافتتاحية -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-2xl text-center space-y-6">
+        <div class="mx-auto w-20 h-20 rounded-full theme-elevated border-2 flex items-center justify-center shadow-lg edu-float-a" style="border-color: var(--accent);">
+          <svg class="w-9 h-9" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
 
-    <!-- المعرض -->
-    <div id="gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border theme-badge text-xs font-semibold">
+          <span>أرشيف معتمد • مدرسة الحوش الجنوبي</span>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-sm theme-muted">مرحباً بكم في</p>
+          <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
+            أرشيف مدرسة الحوش الجنوبي
+          </h1>
+          <p class="text-sm sm:text-base theme-muted max-w-xl mx-auto leading-relaxed">
+            منصة الأرشفة الرقمية للصور والوثائق التابعة لقسم تربية قضاء الصادق.
+          </p>
+        </div>
+
+        <!-- صندوق الدخول -->
+        <div class="max-w-md mx-auto theme-surface border rounded-2xl p-5 shadow-xl space-y-3 text-right">
+          <label for="passInput" class="block text-xs font-semibold theme-muted">رمز الدخول المعتمد</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="passInput" type="password" placeholder="أدخل رمز الدخول" autocomplete="off"
+              class="flex-1 rounded-xl theme-elevated border px-4 py-2.5 text-sm outline-none text-center tracking-widest" />
+            <button id="unlockBtn"
+              class="px-6 py-2.5 rounded-xl theme-accent-btn font-bold text-sm transition cursor-pointer whitespace-nowrap">
+              دخول إلى الأرشيف
+            </button>
+          </div>
+          <p id="lockError" class="text-xs text-rose-500 font-semibold hidden">رمز الدخول غير صحيح، حاول مرة أخرى.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs theme-muted pt-2">
+          <span>تنظيم بالمجلدات</span>
+          <span>رفع دفعات (30 صورة)</span>
+          <span>حذف آمن بالجلسة</span>
+          <span>وصول سريع 24/7</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="appScreen" class="relative hidden min-h-screen flex flex-col overflow-hidden">
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 border-b theme-surface backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full theme-accent-btn flex items-center justify-center font-bold text-sm">
+            HJ
+          </div>
+          <div>
+            <h1 class="font-bold text-base leading-tight">قسم تربية قضاء الصادق — مدرسة الحوش الجنوبي</h1>
+            <p class="text-xs theme-muted">أرشيف الصور والوثائق</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="appThemeSelect" title="لون الواجهة"
+            class="rounded-xl theme-elevated border px-3 py-2 text-xs font-semibold outline-none cursor-pointer">
+            <option value="white-blue">الواجهة: أبيض وأزرق</option>
+            <option value="official">الواجهة: رسمي فاتح</option>
+            <option value="dark-gold">الواجهة: داكن ذهبي</option>
+            <option value="navy">الواجهة: كحلي إداري</option>
+          </select>
+
+          <button id="newFolderBtn"
+            class="px-3.5 py-2 rounded-xl theme-elevated border text-xs font-semibold transition cursor-pointer">
+            + مجلد جديد
+          </button>
+
+          <label class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold transition cursor-pointer">
+            رفع صور للمجلد
+            <input id="uploadFileInput" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+
+          <button id="tokenBtn"
+            class="px-3 py-2 rounded-xl theme-elevated border text-xs font-semibold transition cursor-pointer">
+            إعداد التوكن
+          </button>
+
+          <button id="refreshBtn"
+            class="px-3 py-2 rounded-xl theme-elevated border text-xs font-medium transition cursor-pointer">
+            تحديث
+          </button>
+
+          <button id="clearTokenBtn"
+            class="px-3 py-2 rounded-xl bg-rose-600/15 text-rose-500 border border-rose-500/30 hover:bg-rose-600 hover:text-white text-xs font-semibold transition cursor-pointer">
+            مسح التوكن
+          </button>
+
+          <button id="logoutBtn"
+            class="px-3.5 py-2 rounded-xl theme-elevated border text-xs font-semibold transition cursor-pointer">
+            تسجيل خروج
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="relative z-10 max-w-7xl w-full mx-auto px-4 py-5 space-y-4 flex-1">
+      <!-- بطاقة إحصائيات الصور المؤرشفة -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="theme-surface border rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs theme-muted">إجمالي الصور المؤرشفة</p>
+            <p id="totalPhotosCount" class="text-2xl font-bold mt-1" style="color: var(--accent);">0</p>
+          </div>
+          <span class="px-3 py-1 rounded-full border theme-badge text-xs font-semibold">المستودع</span>
+        </div>
+
+        <div class="theme-surface border rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs theme-muted">صور العرض / المجلد الحالي</p>
+            <p id="filteredPhotosCount" class="text-2xl font-bold mt-1">0</p>
+          </div>
+          <span id="activeFolderLabel" class="px-3 py-1 rounded-full theme-elevated border text-xs theme-muted">كل المجلدات</span>
+        </div>
+
+        <div class="theme-surface border rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs theme-muted">حالة التوكن في الجلسة</p>
+            <p id="tokenStatusText" class="text-sm font-bold mt-1.5">غير مفعّل</p>
+          </div>
+          <span class="px-3 py-1 rounded-full theme-elevated border text-xs theme-muted">sessionStorage</span>
+        </div>
+      </section>
+
+      <!-- شريط البحث والفلترة -->
+      <section class="theme-surface border rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap gap-3 items-center">
+          <input id="searchInput" type="text" placeholder="ابحث عن اسم الملف أو الشخص أو المجلد..."
+            class="flex-1 min-w-[220px] rounded-xl theme-elevated border px-3.5 py-2 text-sm outline-none" />
+
+          <select id="folderSelect"
+            class="rounded-xl theme-elevated border px-3.5 py-2 text-sm outline-none min-w-[190px]">
+            <option value="">كل المجلدات</option>
+          </select>
+        </div>
+
+        <div id="progressWrap" class="hidden space-y-1.5 pt-1">
+          <div class="flex justify-between text-xs theme-muted">
+            <span id="statusText">جاري المعالجة...</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden theme-elevated">
+            <div id="progressBar" class="h-full transition-all duration-300 w-0 theme-accent-btn"></div>
+          </div>
+        </div>
+        <p id="idleStatus" class="text-xs theme-muted">جاهز للعرض.</p>
+      </section>
+
+      <!-- شبكة الصور -->
+      <section id="gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></section>
+    </main>
+
+    <!-- رمزيات تربوية بؤرية في أسفل داخل الموقع -->
+    <footer class="relative z-10 border-t theme-surface py-6 mt-8 overflow-hidden">
+      <div class="edu-focal-layer" aria-hidden="true">
+        <div class="edu-focal-glow w-44 h-44 -bottom-12 right-12"></div>
+        <div class="edu-focal-glow w-44 h-44 -bottom-12 left-12"></div>
+
+        <svg class="edu-float-a absolute bottom-2 right-8 w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+          <path d="M2 6s3-2 7-2 7 2 7 2v13s-3-2-7-2-7 2-7 2V6z"/>
+          <path d="M16 6s2-1.5 4.5-1.5S23 6 23 6v13s-1-1-2.5-1S16 19 16 19V6z"/>
+        </svg>
+
+        <svg class="edu-float-b absolute bottom-2 left-8 w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+          <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+          <path d="M6 12v5c3 2 9 2 12 0v-5"/>
+          <path d="M22 10v6"/>
+        </svg>
+
+        <svg class="edu-float-a absolute bottom-3 left-1/3 w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+      </div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 text-center text-xs theme-muted space-y-1">
+        <p>أرشيف مدرسة الحوش الجنوبي — يُنصح باستخدام أحرف لاتينية في أسماء الملفات والمجلدات (مثل <span dir="ltr">2026-batch-01</span>)</p>
+        <p class="text-[11px] opacity-80">قسم تربية قضاء الصادق • بوابة الأرشفة التربوية</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- نافذة معاينة الصورة -->
+  <div id="previewModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="theme-surface border rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color: var(--border-subtle);">
+        <div class="min-w-0">
+          <h3 id="previewTitle" class="font-bold text-sm truncate"></h3>
+          <p id="previewPath" class="text-xs theme-muted truncate" dir="ltr"></p>
+        </div>
+        <button id="closePreviewBtn" class="px-3 py-1.5 rounded-lg theme-elevated border text-xs font-semibold cursor-pointer">
+          إغلاق
+        </button>
+      </div>
+      <div class="bg-black/60 flex items-center justify-center p-3 max-h-[70vh]">
+        <img id="previewImg" src="" alt="" class="max-h-[65vh] object-contain rounded-lg" />
+      </div>
+      <div class="flex items-center justify-between px-4 py-3 gap-2">
+        <a id="previewDownload" href="#" download class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">
+          تحميل الصورة
+        </a>
+        <button id="previewDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+          حذف من المستودع
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -65,31 +408,86 @@
     const BRANCH = "main";
     const PASSCODE = "112233";
     const TOKEN_KEY = "gh_pat_alhosh_archive";
+    const THEME_KEY = "alhosh_archive_theme";
+
+    const lockThemeSelect = document.getElementById("lockThemeSelect");
+    const appThemeSelect = document.getElementById("appThemeSelect");
 
     const lockScreen = document.getElementById("lockScreen");
     const appScreen = document.getElementById("appScreen");
     const passInput = document.getElementById("passInput");
     const unlockBtn = document.getElementById("unlockBtn");
     const lockError = document.getElementById("lockError");
+
     const gallery = document.getElementById("gallery");
     const folderSelect = document.getElementById("folderSelect");
     const searchInput = document.getElementById("searchInput");
+    const totalPhotosCount = document.getElementById("totalPhotosCount");
+    const filteredPhotosCount = document.getElementById("filteredPhotosCount");
+    const activeFolderLabel = document.getElementById("activeFolderLabel");
+    const tokenStatusText = document.getElementById("tokenStatusText");
+
+    const idleStatus = document.getElementById("idleStatus");
+    const progressWrap = document.getElementById("progressWrap");
     const statusText = document.getElementById("statusText");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+
     const newFolderBtn = document.getElementById("newFolderBtn");
     const uploadFileInput = document.getElementById("uploadFileInput");
+    const tokenBtn = document.getElementById("tokenBtn");
     const refreshBtn = document.getElementById("refreshBtn");
     const clearTokenBtn = document.getElementById("clearTokenBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const previewModal = document.getElementById("previewModal");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewPath = document.getElementById("previewPath");
+    const previewImg = document.getElementById("previewImg");
+    const previewDownload = document.getElementById("previewDownload");
+    const previewDeleteBtn = document.getElementById("previewDeleteBtn");
+    const closePreviewBtn = document.getElementById("closePreviewBtn");
 
     let allItems = [];
     let folders = new Set();
+    let activePreviewItem = null;
 
-    function getToken() {
+    function applyTheme(theme) {
+      const valid = ["white-blue", "official", "dark-gold", "navy"].includes(theme) ? theme : "white-blue";
+      document.documentElement.setAttribute("data-theme", valid);
+      localStorage.setItem(THEME_KEY, valid);
+      lockThemeSelect.value = valid;
+      appThemeSelect.value = valid;
+    }
+
+    function updateTokenBadge() {
+      const hasToken = Boolean(sessionStorage.getItem(TOKEN_KEY));
+      tokenStatusText.textContent = hasToken ? "مفعّل لهذه الجلسة" : "غير مفعّل";
+    }
+
+    function setProgress(active, message = "", percent = 0) {
+      if (!active) {
+        progressWrap.classList.add("hidden");
+        idleStatus.classList.remove("hidden");
+        idleStatus.textContent = message || "جاهز للعرض.";
+        return;
+      }
+      idleStatus.classList.add("hidden");
+      progressWrap.classList.remove("hidden");
+      statusText.textContent = message;
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      progressText.textContent = `${clamped}%`;
+      progressBar.style.width = `${clamped}%`;
+    }
+
+    function getToken(forcePrompt = false) {
       let token = sessionStorage.getItem(TOKEN_KEY);
-      if (!token) {
-        token = prompt("أدخل GitHub Personal Access Token (بصلاحية Contents: Read and write):");
-        if (!token) return null;
-        token = token.trim();
+      if (!token || forcePrompt) {
+        const entered = prompt("أدخل GitHub Personal Access Token (بصلاحية Contents: Read and write):");
+        if (!entered) return null;
+        token = entered.trim();
         sessionStorage.setItem(TOKEN_KEY, token);
+        updateTokenBadge();
       }
       return token;
     }
@@ -100,8 +498,8 @@
 
     async function ghRequest(path, options = {}) {
       const headers = { Accept: "application/vnd.github+json", ...(options.headers || {}) };
-      const token = options.auth ? getToken() : sessionStorage.getItem(TOKEN_KEY);
-      if (options.auth && !token) throw new Error("لم يتم إدخال التوكن");
+      const token = options.auth ? getToken(false) : sessionStorage.getItem(TOKEN_KEY);
+      if (options.auth && !token) throw new Error("لم يتم إدخال التوكن.");
       if (token) headers.Authorization = `Bearer ${token}`;
 
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, {
@@ -111,7 +509,8 @@
 
       if (res.status === 401 || res.status === 403) {
         sessionStorage.removeItem(TOKEN_KEY);
-        throw new Error("التوكن غير صالح أو منتهي الصلاحية");
+        updateTokenBadge();
+        throw new Error("التوكن غير صالح أو منتهي الصلاحية.");
       }
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -121,7 +520,7 @@
     }
 
     async function loadRepoTree() {
-      statusText.textContent = "جاري التحميل...";
+      setProgress(true, "جاري قراءة ملفات المستودع...", 35);
       const data = await ghRequest(`/git/trees/${BRANCH}?recursive=1`);
       folders = new Set();
       allItems = [];
@@ -133,9 +532,7 @@
         }
         if (entry.type === "blob") {
           const parts = entry.path.split("/");
-          if (parts.length > 1) {
-            folders.add(parts.slice(0, -1).join("/"));
-          }
+          if (parts.length > 1) folders.add(parts.slice(0, -1).join("/"));
           if (entry.path === "index.html" || entry.path.endsWith(".keep")) continue;
           if (/\.(jpe?g|png|webp|gif)$/i.test(entry.path)) {
             allItems.push({
@@ -150,7 +547,7 @@
       }
 
       const currentFolder = folderSelect.value;
-      folderSelect.innerHTML = `<option value="">المجلد الرئيسي</option>`;
+      folderSelect.innerHTML = `<option value="">كل المجلدات</option>`;
       [...folders].sort().forEach((f) => {
         const opt = document.createElement("option");
         opt.value = f;
@@ -159,13 +556,32 @@
       });
       if ([...folders].includes(currentFolder)) folderSelect.value = currentFolder;
 
+      totalPhotosCount.textContent = String(allItems.length);
       renderGallery();
-      statusText.textContent = `تم التحديث (${allItems.length} صورة)`;
+      setProgress(false, `تم التحديث بنجاح (${allItems.length} صورة مؤرشفة).`);
+    }
+
+    function openPreview(item) {
+      activePreviewItem = item;
+      previewTitle.textContent = item.name;
+      previewPath.textContent = item.path;
+      previewImg.src = item.url;
+      previewDownload.href = item.url;
+      previewDownload.download = item.name;
+      previewModal.classList.remove("hidden");
+      previewModal.classList.add("flex");
+    }
+
+    function closePreview() {
+      activePreviewItem = null;
+      previewModal.classList.add("hidden");
+      previewModal.classList.remove("flex");
     }
 
     function renderGallery() {
       const q = searchInput.value.trim().toLowerCase();
       const selectedFolder = folderSelect.value;
+      activeFolderLabel.textContent = selectedFolder || "كل المجلدات";
 
       const filtered = allItems.filter((item) => {
         const matchFolder = selectedFolder === "" ? true : item.folder === selectedFolder;
@@ -173,55 +589,61 @@
         return matchFolder && matchQuery;
       });
 
+      filteredPhotosCount.textContent = String(filtered.length);
       gallery.innerHTML = "";
+
       if (!filtered.length) {
-        gallery.innerHTML = `<p class="text-slate-400 text-sm col-span-full">لا توجد صور مطابقة.</p>`;
+        gallery.innerHTML = `
+          <div class="col-span-full theme-surface border rounded-2xl p-10 text-center text-sm theme-muted">
+            لا توجد صور مطابقة للبحث أو المجلد المحدد.
+          </div>`;
         return;
       }
 
       filtered.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col";
+        const card = document.createElement("article");
+        card.className = "theme-surface border rounded-2xl overflow-hidden transition flex flex-col";
         card.innerHTML = `
-          <img src="${item.url}" alt="${item.name}" class="w-full h-48 object-cover bg-slate-800" loading="lazy" />
-          <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
+          <div class="relative theme-elevated h-48 cursor-pointer overflow-hidden group">
+            <img src="${item.url}" alt="${item.name}" loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
             <div>
-              <div class="font-semibold text-sm truncate">${item.name}</div>
-              <div class="text-xs text-slate-400 truncate">${item.folder || "المجلد الرئيسي"}</div>
+              <div class="font-semibold text-sm truncate" title="${item.name}">${item.name}</div>
+              <div class="text-xs theme-muted truncate mt-0.5">${item.folder || "المجلد الرئيسي"}</div>
             </div>
-            <div class="flex gap-2">
-              <a href="${item.url}" download="${item.name}" class="flex-1 text-center py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs">
+            <div class="flex items-center gap-2">
+              <a href="${item.url}" download="${item.name}"
+                class="flex-1 text-center py-1.5 rounded-lg theme-elevated border text-xs font-medium transition">
                 تحميل
               </a>
-              <button class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs delete-btn">
-                🗑️
+              <button class="px-3 py-1.5 rounded-lg bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white border border-rose-500/30 text-xs font-semibold transition cursor-pointer delete-btn">
+                حذف
               </button>
             </div>
           </div>
         `;
+        card.querySelector("img").parentElement.addEventListener("click", () => openPreview(item));
         card.querySelector(".delete-btn").addEventListener("click", () => deleteImageFromGitHub(item));
         gallery.appendChild(card);
       });
     }
 
     async function createFolderDirect() {
-      const rawName = prompt("اكتب اسم المجلد الجديد (يفضل إنجليزي مثل: students-2026 أو docs):");
+      const rawName = prompt("اكتب اسم المجلد الجديد (يفضل إنجليزي مثل: 2026-batch-01):");
       if (!rawName) return;
       const folderName = sanitizeName(rawName);
-      if (!folderName) {
-        alert("اسم المجلد غير صالح.");
-        return;
-      }
+      if (!folderName) return alert("اسم المجلد غير صالح.");
 
       try {
-        statusText.textContent = "جاري إنشاء المجلد...";
-        const contentBase64 = btoa("folder placeholder");
+        setProgress(true, `جاري إنشاء المجلد ${folderName}...`, 50);
         await ghRequest(`/contents/${encodeURIComponent(folderName)}/.keep`, {
           method: "PUT",
           auth: true,
           body: JSON.stringify({
             message: `Create folder ${folderName}`,
-            content: contentBase64,
+            content: btoa("folder placeholder"),
             branch: BRANCH
           })
         });
@@ -230,48 +652,54 @@
         renderGallery();
         alert(`تم إنشاء المجلد: ${folderName}`);
       } catch (e) {
+        setProgress(false, "فشل إنشاء المجلد.");
         alert(e.message);
-        statusText.textContent = "فشل إنشاء المجلد";
       }
     }
 
-    async function uploadFileToSelectedFolder(file) {
-      if (!file) return;
+    async function uploadFilesBatch(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
       const folder = folderSelect.value;
-      const safeName = sanitizeName(file.name) || `image-${Date.now()}.jpg`;
-      const targetPath = folder ? `${folder}/${safeName}` : safeName;
 
       try {
-        statusText.textContent = "جاري رفع الصورة...";
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(",")[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const safeName = sanitizeName(file.name) || `image-${Date.now()}-${i + 1}.jpg`;
+          const targetPath = folder ? `${folder}/${safeName}` : safeName;
+          const pct = ((i + 0.5) / files.length) * 100;
+          setProgress(true, `جاري رفع (${i + 1} من ${files.length}): ${safeName}`, pct);
 
-        await ghRequest(`/contents/${targetPath.split("/").map(encodeURIComponent).join("/")}`, {
-          method: "PUT",
-          auth: true,
-          body: JSON.stringify({
-            message: `Upload ${targetPath}`,
-            content: base64,
-            branch: BRANCH
-          })
-        });
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+
+          await ghRequest(`/contents/${targetPath.split("/").map(encodeURIComponent).join("/")}`, {
+            method: "PUT",
+            auth: true,
+            body: JSON.stringify({
+              message: `Upload ${targetPath}`,
+              content: base64,
+              branch: BRANCH
+            })
+          });
+        }
         uploadFileInput.value = "";
         await loadRepoTree();
-        alert(`تم رفع الصورة إلى: ${targetPath}`);
+        alert(`تم رفع ${files.length} صورة بنجاح.`);
       } catch (e) {
+        setProgress(false, "توقف الرفع بسبب خطأ.");
         alert(e.message);
-        statusText.textContent = "فشل الرفع";
       }
     }
 
     async function deleteImageFromGitHub(item) {
       if (!confirm(`هل تريد حذف ${item.path} نهائياً من GitHub؟`)) return;
       try {
-        statusText.textContent = "جاري الحذف...";
+        setProgress(true, `جاري حذف ${item.name}...`, 60);
         await ghRequest(`/contents/${item.path.split("/").map(encodeURIComponent).join("/")}`, {
           method: "DELETE",
           auth: true,
@@ -281,32 +709,65 @@
             branch: BRANCH
           })
         });
+        closePreview();
         await loadRepoTree();
       } catch (e) {
+        setProgress(false, "فشل الحذف.");
         alert(e.message);
-        statusText.textContent = "فشل الحذف";
       }
     }
+
+    function logoutToLockScreen() {
+      closePreview();
+      passInput.value = "";
+      lockError.classList.add("hidden");
+      appScreen.classList.add("hidden");
+      lockScreen.classList.remove("hidden");
+    }
+
+    lockThemeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+    appThemeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
 
     unlockBtn.addEventListener("click", () => {
       if (passInput.value === PASSCODE) {
         lockScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
-        loadRepoTree().catch((e) => alert(e.message));
+        updateTokenBadge();
+        loadRepoTree().catch((e) => {
+          setProgress(false, "تعذر تحميل المستودع.");
+          alert(e.message);
+        });
       } else {
         lockError.classList.remove("hidden");
       }
     });
 
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockBtn.click();
+    });
+
+    tokenBtn.addEventListener("click", () => getToken(true));
     newFolderBtn.addEventListener("click", createFolderDirect);
-    uploadFileInput.addEventListener("change", (e) => uploadFileToSelectedFolder(e.target.files[0]));
+    uploadFileInput.addEventListener("change", (e) => uploadFilesBatch(e.target.files));
     refreshBtn.addEventListener("click", () => loadRepoTree().catch((e) => alert(e.message)));
     clearTokenBtn.addEventListener("click", () => {
       sessionStorage.removeItem(TOKEN_KEY);
+      updateTokenBadge();
       alert("تم مسح التوكن من الجلسة الحالية.");
     });
+    logoutBtn.addEventListener("click", logoutToLockScreen);
+
     folderSelect.addEventListener("change", renderGallery);
     searchInput.addEventListener("input", renderGallery);
+    closePreviewBtn.addEventListener("click", closePreview);
+    previewModal.addEventListener("click", (e) => {
+      if (e.target === previewModal) closePreview();
+    });
+    previewDeleteBtn.addEventListener("click", () => {
+      if (activePreviewItem) deleteImageFromGitHub(activePreviewItem);
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "white-blue");
   </script>
 </body>
 </html>
